@@ -1,0 +1,280 @@
+.plant-scene {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 64%;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.plant-scene__aura {
+  position: absolute;
+  inset: -35% -6% -30% -12%;
+  background: radial-gradient(ellipse at 58% 56%, #33bd8d25 0, #20876318 33%, transparent 68%);
+}
+.plant-scene__grid {
+  position: absolute;
+  left: -14%;
+  right: -10%;
+  top: -8%;
+  height: 160%;
+  transform: perspective(290px) rotateX(58deg) rotateZ(-15deg);
+  transform-origin: 44% 73%;
+  background-image:
+    linear-gradient(#a0d3b014 1px, transparent 1px), linear-gradient(90deg, #a0d3b014 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse at 61% 59%, #000 4%, #000a 42%, transparent 73%);
+}
+.plant-scene__stage {
+  position: absolute;
+  inset: 2% 1.2% 3% 0;
+  transform: translate(var(--plant-shift-x, 0px), var(--plant-shift-y, 0px));
+  transition: transform 260ms ease-out;
+}
+.plant-scene .plant-scene__poster,
+.plant-scene__webgl,
+.plant-scene__webgl > canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  display: block;
+}
+.plant-scene .plant-scene__poster {
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 320ms ease;
+}
+.plant-scene__webgl {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.plant-scene__webgl.is-ready {
+  opacity: 1;
+}
+.plant-scene .plant-scene__poster.is-covered {
+  opacity: 0;
+}
+.plant-scene .plant-scene__inspect {
+  position: absolute;
+  left: var(--plant-anchor-x, 48.72%);
+  top: var(--plant-anchor-y, 22%);
+  width: 13%;
+  height: 41%;
+  transform: translateX(-59%);
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  border-radius: 11px;
+  color: #d5ffec;
+  background: transparent;
+  box-shadow: none;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.plant-scene__chip {
+  position: absolute;
+  top: -4px;
+  left: 64%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 5px;
+  border: 1px solid #8fe5b976;
+  background: #103d32ec;
+  color: #e0ffec;
+  border-radius: 3px;
+  font:
+    600 11px/1.12 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  transform: translateY(-100%);
+  box-shadow: 0 1px 8px #102f1f5c;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+.plant-scene__chip::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 5px;
+  width: 1px;
+  height: 7px;
+  transform: rotate(28deg);
+  transform-origin: top center;
+  background: #b9f4d2aa;
+}
+.plant-scene__chip i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8bffba;
+  box-shadow: 0 0 5px #77f9a8bb;
+}
+.plant-scene__reticle {
+  position: absolute;
+  inset: 10% 2% -1%;
+  border-radius: 8px;
+  opacity: 0;
+  background:
+    linear-gradient(#97efbf, #97efbf) left top/9px 1px no-repeat,
+    linear-gradient(#97efbf, #97efbf) left top/1px 9px no-repeat,
+    linear-gradient(#97efbf, #97efbf) right bottom/9px 1px no-repeat,
+    linear-gradient(#97efbf, #97efbf) right bottom/1px 9px no-repeat;
+  transition: opacity 180ms ease;
+}
+.plant-scene__inspect:hover .plant-scene__chip,
+.plant-scene__inspect:focus-visible .plant-scene__chip {
+  background: #176746;
+  border-color: #c1ffcf;
+}
+.plant-scene__inspect:hover .plant-scene__reticle,
+.plant-scene__inspect:focus-visible .plant-scene__reticle {
+  opacity: 0.88;
+}
+.plant-scene__inspect:focus-visible {
+  outline: 2px solid #b6fdd3;
+  outline-offset: 2px;
+}
+.plant-scene.plant-scene--expanded {
+  inset: 0;
+  width: 100%;
+}
+.plant-scene--expanded .plant-scene__stage {
+  inset: 7px 3% 34px;
+  transform: none;
+}
+.plant-scene--orbit .plant-scene__webgl.is-ready,
+.plant-scene--orbit .plant-scene__webgl.is-ready canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.plant-scene--orbit .plant-scene__webgl.is-ready canvas:active {
+  cursor: grabbing;
+}
+.plant-scene--orbit .plant-scene__inspect {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  line-height: 1;
+  transform: translate(-8%, -125%);
+}
+.plant-scene--orbit .plant-scene__chip {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+}
+.plant-scene--orbit .plant-scene__reticle {
+  display: none;
+}
+.plant-scene__toolbar {
+  position: absolute;
+  inset: auto 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  color: #e5faed;
+  font-family: inherit;
+}
+.plant-scene__hint {
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  color: #cde7d7;
+}
+.plant-scene__touch-hint {
+  display: none;
+}
+.plant-scene__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: #0b2c24e8;
+  border: 1px solid #96d3b343;
+  border-radius: 6px;
+  pointer-events: auto;
+}
+.plant-scene .plant-scene__tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 24px;
+  min-height: 23px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #e0f5e8;
+  font-size: 12px;
+  line-height: 1.2;
+  box-shadow: none;
+  cursor: pointer;
+}
+.plant-scene .plant-scene__tools button:hover,
+.plant-scene .plant-scene__tools button:focus-visible {
+  background: #a6eeca27;
+}
+.plant-scene .plant-scene__tools button:focus-visible {
+  outline: 1px solid #a4efbb;
+}
+.plant-scene .plant-scene__tools button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.plant-scene__tools output {
+  min-width: 36px;
+  color: #d2eedc;
+  font:
+    12px/1.1 ui-monospace,
+    Consolas,
+    monospace;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.plant-scene__tool-rule {
+  width: 1px;
+  height: 13px;
+  margin: 0 2px;
+  background: #a6e9c548;
+}
+@media (hover: none), (pointer: coarse) {
+  .plant-scene__touch-hint {
+    display: inline;
+  }
+  .plant-scene__mouse-hint {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .plant-scene {
+    width: 62%;
+  }
+}
+@media (max-width: 600px) {
+  .plant-scene {
+    width: 58%;
+  }
+  .plant-scene__chip {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plant-scene * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
