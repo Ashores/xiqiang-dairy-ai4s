@@ -57,6 +57,8 @@ export function clearAgentHistory() {
 }
 function contextLabel(ctx: Context) {
   const q = ctx.query
+  if (ctx.module === 'research' && q.scenario)
+    return (q.version || MODEL) + ' · ' + (q.batch || LIVE) + ' · 干实验快照'
   if (ctx.module === 'research')
     return MODEL + ' · 已选 ' + selectedHoldoutIds(q.samples).length + ' 个留出批次'
   if (ctx.module === 'assets' && q.handoff && q.handoff === api.getSnapshot().orderId)
@@ -249,7 +251,10 @@ export function AgentDrawer({ ctx, close }: { ctx: Context; close: () => void })
             </div>
           </div>
           <div className="agentprompts">
-            {profile.prompts.map((p) => (
+            {(ctx.module === 'research' && ctx.query.scenario
+              ? ['解读当前干实验场景', ...profile.prompts]
+              : profile.prompts
+            ).map((p) => (
               <button key={p} disabled={!!busy} onClick={() => ask(p)}>
                 <MessageSquare size={14} />
                 {p}

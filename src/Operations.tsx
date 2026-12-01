@@ -103,7 +103,18 @@ export function Alerts({ onlyOpen = false }: { onlyOpen?: boolean }) {
           : '查看关联工单'
   return (
     <>
-      <Head title="工艺预警" sub="查看异常的观测依据，跟踪设备核查与工艺复核。" />
+      <Head title="工艺预警" sub="查看异常的观测依据，跟踪设备核查与工艺复核。">
+        <Btn onClick={() => go('mechanisms', { model: 'alerts', batch: LIVE })}>查看预测依据</Btn>
+      </Head>
+      <Panel title="本批关联研究证据" sub={LIVE + ' · 当前模型 ' + MODEL}>
+        <div className="actions">
+          <Btn onClick={() => go('research', { tab: 'validate', evidence: 'ST-01' })}>ST-01 模拟小试</Btn>
+          <Btn onClick={() => go('research', { tab: 'records' })}>
+            查看留出验证快照（{s.experiments.filter((e) => e.model === MODEL).length}）
+          </Btn>
+        </div>
+        <p>同配方与设备的历史验证提供模型依据。本批实测终点待补录，设备核查状态为{s.stage}。</p>
+      </Panel>
       <div className={'notice ' + (s.stage === '已关闭' ? 'ok' : '')}>
         <div className="noticeicon">{s.stage === '已关闭' ? <ShieldCheck /> : <TriangleAlert />}</div>
         <div>

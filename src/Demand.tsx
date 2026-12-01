@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FileDown, FlaskConical, Tags } from 'lucide-react'
-import { api, download, feedback, sales, type RecipeTask } from './data'
+import { api, feedback, sales, type RecipeTask } from './data'
 import {
   Badge,
   Btn,
@@ -52,29 +52,32 @@ export function Demand({ q }: { q: URLSearchParams }) {
     setPicked([])
     changeQuery(q, k, v, 'demand')
   }
-  const report = () => {
-    const inScope = s.tasks.filter((t) => t.ids.some((id) => shown.some((f) => f.id === id)))
-    download(
-      '季度产品创新报告草稿.txt',
-      [
-        '曦强乳业 · 2026年第四季度产品创新报告草稿（模拟）',
-        '统计区间 ' + from + ' 至 ' + to,
-        '范围 ' + (product || '所有产品') + ' / ' + (channel || '全部渠道') + ' / ' + (tag || '全部口感'),
-        '反馈样本 ' + shown.length + ' 条',
-        '区间销量 ' + volume.reduce((a, b) => a + b.cases, 0) + ' 箱',
-        '口感分布 ' + tags.map(([t, n]) => t + ' ' + n + ' 条').join('、'),
-        '打样进展 ' + inScope.length + ' 项',
-        ...inScope.map((t) => t.id + ' ' + t.title + ' · 待打样 · 目标 ' + t.target + ' · 评价 ' + t.measure),
-      ].join('\n'),
-    )
-    toast('季度产品创新报告草稿已导出')
+  const [quarter, setQuarter] = useState('2026-Q4'),
+    [exporting, setExporting] = useState(false)
+  async function report() {
+    if (exporting) return
+    setExporting(true)
+    try {
+      const { exportQuarterly } = await import('./quarterly')
+      await exportQuarterly(quarter, product, channel, tag)
+      toast('季度科学报告 PDF 已导出并登记')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '报告导出失败')
+    } finally {
+      setExporting(false)
+    }
   }
   return (
     <>
       <Head title="需求分析" sub="从渠道销量和匿名口感反馈，追踪到下一轮配方打样。">
-        <Btn onClick={report}>
+        <select aria-label="报告季度" value={quarter} onChange={(e) => setQuarter(e.target.value)}>
+          {['2026-Q1', '2026-Q2', '2026-Q3', '2026-Q4'].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <Btn onClick={report} disabled={exporting} title="按完整季度和产品、渠道、口感筛选导出">
           <FileDown />
-          导出季度报告
+          {exporting ? '生成中…' : '导出季度科学报告（PDF）'}
         </Btn>
       </Head>
       <div className="panel filters">

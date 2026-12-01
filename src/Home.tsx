@@ -142,10 +142,10 @@ export function Home({
   ]
   return (
     <>
-      <Head title="工作总览" sub="一号车间 · 早班生产与科研运行情况">
+      <Head title="工作总览" sub="AI4S 驱动乳业品质与生产微观机理研究及全链路智慧乳业示范平台">
         <Btn onClick={startTour}>
           <Play size={15} />
-          演示导览
+          评审演示导览
         </Btn>
       </Head>
       <section className="hero">
@@ -263,6 +263,26 @@ export function Home({
               {i < 4 && <i />}
             </button>
           ))}
+        </div>
+      </Panel>
+      <Panel title="科研与考核待办">
+        <div className="science-launch">
+          <button onClick={() => go('mechanisms', { model: 'alerts' })}>
+            <FlaskConical />
+            <span>
+              <b>待验证的科学问题</b>
+              <small>温度轨迹能否解释发酵终点偏差？</small>
+            </span>
+            <ChevronRight />
+          </button>
+          <button onClick={() => go('acceptance', { filter: 'missing' })}>
+            <ListChecks />
+            <span>
+              <b>待补证的考核指标</b>
+              <small>查看缺少现场证据的指标与责任岗位</small>
+            </span>
+            <ChevronRight />
+          </button>
         </div>
       </Panel>
       <Panel

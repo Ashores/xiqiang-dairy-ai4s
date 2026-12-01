@@ -1,13 +1,17 @@
 import {
   api,
+  batchById,
   benchTrial,
+  CLOCK,
   findExperimentFor,
   holdouts,
+  LIVE,
   MODEL,
   selectedHoldoutIds,
   timeOf,
   validate,
 } from '../data'
+import { readLab } from '../labStore'
 import type { Answer, Context, Intent, Link, Turn } from './catalog'
 
 export function researchAnswer(
@@ -24,9 +28,106 @@ export function researchAnswer(
     params: { tab, samples: ctx.query.samples || '', ...extra },
   })
   const a: Answer = { title: '', summary: '', steps: [], facts: [], links: [], actions: [] }
+  if (ctx.query.scenario && /干实验|场景|参数/.test(text)) {
+    const run = readLab().dry.find((r) => r.id === ctx.query.scenario)
+    if (!run) {
+      a.title = '干实验快照待核对'
+      a.summary = '在机理模型页选择并保存需要解读的场景。'
+      return a
+    }
+    a.title = '工艺干实验场景解释'
+    a.summary =
+      run.batch +
+      ' · ' +
+      run.model +
+      ' 的场景终点为 ' +
+      timeOf(run.end) +
+      '，基准为 ' +
+      timeOf(run.base) +
+      '，差值 ' +
+      (run.end - run.base) +
+      ' 分钟。'
+    a.steps = [{ tool: '读取已保存场景参数', result: run.id }]
+    a.facts = [
+      {
+        source: run.hypothesis || 'H-01',
+        value:
+          '温度偏移 ' +
+          run.temp +
+          ' °C，pH 偏移 ' +
+          run.ph +
+          '，按简化局部线性规则估算。数据截点 ' +
+          run.at +
+          '。',
+      },
+    ]
+    a.links = [{ label: '打开干实验快照', page: 'mechanisms', params: { model: 'alerts', view: 'history' } }]
+    return a
+  }
+  if (/延后|预警/.test(text)) {
+    const id = text.match(/YG-[0-9]{8}-[A-Z0-9]+/)?.[0] || LIVE,
+      b = batchById(id)
+    if (!b?.live) {
+      a.title = '批次范围核对'
+      a.summary = '当前在产预警对应 ' + LIVE + '。可打开批次记录核对状态。'
+      a.links = [{ label: '查看在产预警', page: 'alerts' }]
+      return a
+    }
+    const sample = api.batchSeries(id, 'pH').find((p) => p.t === 200)!
+    a.title = '发酵终点预测依据'
+    a.summary =
+      CLOCK +
+      ' 实测 pH ' +
+      sample.actual!.toFixed(2) +
+      '，历史参考上界 ' +
+      sample.high.toFixed(2) +
+      '。' +
+      MODEL +
+      ' 给出的终点为 ' +
+      timeOf(b.estimated) +
+      '，比计划 ' +
+      timeOf(b.planned) +
+      ' 晚 ' +
+      (b.estimated - b.planned) +
+      ' 分钟。'
+    a.facts = [
+      { source: 'F-02 / PH01 · ' + id, value: '本批实际终点尚待记录。温度因素待对照独立复测及小试验证。' },
+    ]
+    a.steps = [{ tool: '读取批次测点和版本预测', result: id + ' · ' + MODEL }]
+    a.links = [
+      { label: '查看原预警', page: 'alerts' },
+      { label: '核对干实验参数', page: 'mechanisms', params: { model: 'alerts', batch: id } },
+      link('核对 ST-01', 'validate', { evidence: 'ST-01' }),
+    ]
+    return a
+  }
 
   if (intent === 'research.evidence') {
     const requested = text.match(/ST-[A-Z0-9]+/)?.[0]
+    const entered = readLab().wet.find((w) => w.id === requested)
+    if (entered) {
+      a.title = entered.id + ' · 模拟湿实验'
+      a.summary = entered.batch + '，对照组 ' + entered.a + '、比较组 ' + entered.b + ' 达到记录终点。'
+      a.facts = [
+        {
+          source: entered.date + ' · ' + (entered.hypothesis || 'H-01'),
+          value: entered.control + ' / ' + entered.comparison + '。' + entered.note,
+        },
+      ]
+      a.links = [
+        {
+          label: '打开湿实验台账',
+          page: 'mechanisms',
+          params: {
+            model: 'alerts',
+            view: 'wet',
+            hypothesis: entered.hypothesis || 'H-01',
+            batch: entered.batch,
+          },
+        },
+      ]
+      return a
+    }
     if (requested && requested !== benchTrial.id) {
       a.title = '未找到这项小试'
       a.summary = '小试台账中可核对 ' + benchTrial.id + ' 的两组终点记录。'
@@ -50,6 +151,19 @@ export function researchAnswer(
       },
     ]
     a.hint = benchTrial.note
+    if (!requested) {
+      a.facts.push(
+        ...readLab()
+          .wet.filter((w) => (w.hypothesis || 'H-01') === 'H-01')
+          .map((w) => ({
+            source: w.id + ' · ' + w.date,
+            value: w.batch + '，对照 ' + w.a + ' / 比较 ' + w.b + '。' + w.note,
+          })),
+        ...readLab()
+          .references.filter((r) => r.hypothesis === 'H-01')
+          .map((r) => ({ source: r.title + ' · ' + r.source, value: r.conclusion })),
+      )
+    }
     a.links = [link('打开小试原始记录', 'validate', { evidence: benchTrial.id })]
     return a
   }
@@ -92,7 +206,7 @@ export function researchAnswer(
     const found = id ? tasks.filter((t) => t.id === id) : tasks
     a.title = '配方打样任务'
     a.summary = found.length
-      ? '有 ' + found.length + ' 项匹配任务待打样。'
+      ? '有 ' + found.length + ' 项匹配任务，已登记评价 ' + found.filter((t) => t.evaluation).length + ' 项。'
       : id
         ? '当前台账没有编号为 ' + id + ' 的打样任务。'
         : '当前没有待打样任务。可在需求分析中根据匿名反馈创建。'

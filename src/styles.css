@@ -2185,3 +2185,41 @@ tbody tr:last-child td {
 .tracegraph .tracenode.waiting {
   background: #f3f6f3;
 }
+
+.science-link,
+.science-launch button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.science-link {
+  padding: 18px 22px;
+  margin-top: 18px;
+}
+.science-link p,
+.science-launch small {
+  display: block;
+  color: #536b61;
+  margin: 5px 0 0;
+}
+.science-launch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.science-launch button {
+  text-align: left;
+  background: #f1f7f2;
+  border: 1px solid #cadccd;
+  color: #193d31;
+  border-radius: 9px;
+  padding: 15px;
+}
+.science-launch button span {
+  flex: 1;
+}
+.sidebar nav {
+  overflow-y: auto;
+  min-height: 0;
+}

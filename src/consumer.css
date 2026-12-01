@@ -1,0 +1,378 @@
+.cx-shell {
+  background: #e9efe7;
+  min-height: 100dvh;
+  color: #19382c;
+  padding: 18px 12px 32px;
+  font:
+    16px/1.55 'DM Sans',
+    'Microsoft YaHei',
+    sans-serif;
+}
+.cx-phone {
+  width: min(100%, 520px);
+  margin: auto;
+}
+.cx-brand,
+.cx-entry-line,
+.cx-status,
+.cx-rate,
+.cx-card h2,
+.cx-query,
+.cx-lookup > div,
+.cx-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cx-brand {
+  padding: 5px 2px 16px;
+  color: #426451;
+  font-size: 14px;
+}
+.cx-brand span {
+  background: #18573d;
+  color: #fafff5;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.cx-brand strong {
+  font-size: 19px;
+  color: #173c29;
+}
+.cx-brand i {
+  height: 15px;
+  width: 1px;
+  background: #adbdad;
+  margin: 0 3px;
+}
+.cx-product {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 92% 130%, #6a9364 0%, transparent 65%), #164b39;
+  border-radius: 18px;
+  color: white;
+  padding: 26px 25px;
+}
+.cx-status {
+  font-size: 13px;
+  color: #d4e9c9;
+}
+.cx-product h1 {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 16px 0 3px;
+  color: white;
+}
+.cx-product strong {
+  font:
+    500 17px/1.5 'IBM Plex Mono',
+    monospace;
+  letter-spacing: 0.04em;
+}
+.cx-product p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #d6e5db;
+}
+.cx-product-icon {
+  position: absolute;
+  right: 5%;
+  bottom: -10px;
+  width: 116px;
+  height: 148px;
+  opacity: 0.12;
+  transform: rotate(11deg);
+}
+.cx-card,
+.cx-lookup {
+  background: #fff;
+  border: 1px solid #dce5dc;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 12px 0;
+}
+.cx-card h2 {
+  font-size: 19px;
+  margin: 0 0 7px;
+  color: #203e2e;
+}
+.cx-card h2 > svg {
+  width: 19px;
+  color: #3b7250;
+}
+.cx-card > p,
+.cx-timeline p,
+.cx-lookup small {
+  color: #49614e;
+  font-size: 14px;
+}
+.cx-timeline {
+  padding: 0;
+  margin: 14px 0 0;
+  list-style: none;
+}
+.cx-timeline li {
+  position: relative;
+  padding: 6px 0 12px;
+  align-items: flex-start;
+}
+.cx-timeline li:not(:last-child):after {
+  content: '';
+  width: 1px;
+  position: absolute;
+  background: #b8d1bc;
+  top: 36px;
+  bottom: -2px;
+  left: 15px;
+}
+.cx-timeline li > svg {
+  padding: 7px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e9f2e9;
+  color: #386d50;
+  flex: none;
+}
+.cx-timeline b {
+  font-size: 15px;
+}
+.cx-timeline p {
+  margin: 0;
+}
+.cx-label {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  gap: 9px;
+  font-size: 14px;
+}
+.cx-label dt,
+.cx-nutri dt {
+  color: #47634e;
+}
+.cx-label dd,
+.cx-nutri dd {
+  margin: 0;
+}
+.cx-card details {
+  border-top: 1px solid #e5ebe4;
+  padding-top: 10px;
+  font-size: 14px;
+}
+.cx-card summary {
+  cursor: pointer;
+  color: #296243;
+}
+.cx-nutri {
+  margin: 7px 0 0;
+}
+.cx-nutri > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+}
+.cx-questions {
+  display: grid;
+  gap: 6px;
+}
+.cx-questions button,
+.cx-rate button,
+.cx-human {
+  background: #eff5ec;
+  color: #28573a;
+  border: 1px solid #d7e4d4;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.cx-questions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 14px;
+}
+.cx-query {
+  margin: 12px 0;
+}
+.cx-query input,
+.cx-lookup input,
+.cx-qr input {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #c9d7c8;
+  border-radius: 7px;
+  background: #fff;
+  color: #213c2b;
+  font: inherit;
+  font-size: 16px;
+}
+.cx-query button,
+.cx-lookup button {
+  border: none;
+  padding: 10px 12px;
+  white-space: nowrap;
+  color: white;
+  background: #245e40;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+}
+.cx-shell button:disabled {
+  opacity: 0.5;
+}
+.cx-answer {
+  padding: 12px;
+  background: #f3f7ef;
+  border-left: 3px solid #6b926d;
+  border-radius: 4px 9px 9px 4px;
+}
+.cx-answer small,
+.cx-entry small,
+.cx-qr small {
+  font-size: 13px;
+  color: #536856;
+}
+.cx-answer p {
+  font-size: 15px;
+  margin: 8px 0;
+}
+.cx-answer a {
+  display: block;
+  font-size: 13px;
+  color: #27654b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.cx-rate {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  margin-top: 13px;
+}
+.cx-rate button {
+  padding: 5px 8px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.cx-rate button[aria-pressed='true'] {
+  color: white;
+  background: #286244;
+}
+.cx-human {
+  background: none;
+  border: none;
+  padding: 10px 0 0;
+  font-size: 14px;
+  text-decoration: underline;
+}
+.cx-lookup label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.cx-lookup small {
+  display: block;
+  margin-top: 6px;
+}
+.cx-card .cx-lookup {
+  padding: 0;
+  border: 0;
+}
+.cx-phone > footer {
+  text-align: center;
+  font-size: 12px;
+  color: #59725d;
+  padding: 8px;
+}
+.cx-entry {
+  padding: 15px 18px;
+  border: 1px solid #d5e3d7;
+  border-radius: 10px;
+  background: #fff;
+  margin: 12px 0;
+}
+.cx-entry-line {
+  flex-wrap: wrap;
+  color: #2e6446;
+}
+.cx-entry-line strong,
+.cx-entry small {
+  display: block;
+}
+.cx-entry-line > div {
+  margin-right: auto;
+}
+.cx-entry-line > a {
+  text-decoration: none;
+}
+.cx-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  border-top: 1px solid #dce7dc;
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+.cx-qr img {
+  width: 148px;
+  height: 148px;
+  image-rendering: pixelated;
+}
+.cx-qr label {
+  flex-basis: 100%;
+  display: grid;
+  gap: 5px;
+}
+.cx-qr > div {
+  min-width: 160px;
+  flex: 1;
+}
+.cx-qr a {
+  overflow-wrap: anywhere;
+  display: block;
+  color: #276047;
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .cx-shell {
+    padding: 12px 10px 20px;
+  }
+  .cx-card,
+  .cx-lookup {
+    padding: 16px;
+  }
+  .cx-product {
+    padding: 22px;
+  }
+  .cx-entry {
+    padding: 12px;
+  }
+  .cx-entry-line {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cx-answer {
+    animation: cx-appear 0.24s ease-out;
+  }
+  @keyframes cx-appear {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

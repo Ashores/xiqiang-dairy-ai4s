@@ -1,6 +1,7 @@
 import { PDFDocument, PageSizes, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
 import sansUrl from './fonts/XQReportSans.ttf?inline'
+import scienceUrl from './fonts/XQScienceSans.ttf?inline'
 import serifUrl from './fonts/XQReportSerif.ttf?inline'
 import { CLOCK, type Batch } from '../data'
 
@@ -92,7 +93,7 @@ class ReportLayout {
     this.line(52, green, 1.1)
     this.y = 66
     if (this.doc.getPageCount() > 1) {
-      this.text('追溯记录续页  /  ' + this.ref, margin, this.y, 9, this.body, muted)
+      this.text('业务报告续页  /  ' + this.ref, margin, this.y, 9, this.body, muted)
       this.y += 27
     }
   }
@@ -121,15 +122,22 @@ class ReportLayout {
   }
   note(value: string) {
     const lines = wrap(value, this.body, 9.5, inner - 6)
-    this.ensure(lines.length * 14 + 9)
-    lines.forEach((s, i) => this.text(s, margin + 2, this.y + i * 14, 9.5, this.body, muted))
-    this.y += lines.length * 14 + 8
+    for (const line of lines) {
+      this.ensure(14)
+      this.text(line, margin + 2, this.y, 9.5, this.body, muted)
+      this.y += 14
+    }
+    this.y += 8
   }
   table(title: string, headers: string[], proportions: number[], rows: string[][]) {
     const widths = proportions.map((w) => (w * inner) / proportions.reduce((n, v) => n + v, 0))
     const size = 9.4,
       leading = 13.6
-    const all = rows.map((row) => row.map((value, i) => wrap(value, this.body, size, widths[i] - 12)))
+    const all = rows.flatMap((row) => {
+      const cells = row.map((value, i) => wrap(value, this.body, size, widths[i] - 12))
+      const chunks = Math.max(1, Math.ceil(Math.max(...cells.map((c) => c.length)) / 35))
+      return Array.from({ length: chunks }, (_, i) => cells.map((c) => c.slice(i * 35, (i + 1) * 35)))
+    })
     const rowH = (cells: string[][]) => Math.max(1, ...cells.map((c) => c.length)) * leading + 8
     const numeric = headers.map((name) =>
       ['收奶量', '发运量', '交接温度', '已发运', '发运合计'].includes(name),
@@ -332,6 +340,44 @@ export async function downloadTracePdf(report: TraceReport) {
       ? report.batch.id
       : report.query.replace(/[^A-Za-z0-9-]/g, '').slice(0, 44) || 'ALL'
   const ref = 'XQ-' + (report.kind === 'results' && !report.raw ? 'LS' : 'TR') + '-' + scope
+  await makePdf(
+    title,
+    scope,
+    ref,
+    (out) => {
+      if (report.kind === 'batch') batchSections(out, report.batch, report.stages)
+      else listSections(out, report)
+    },
+    true,
+  )
+}
+
+export type ScientificReport = {
+  title: string
+  ref: string
+  notes: string[]
+  tables: { title: string; headers: string[]; widths: number[]; rows: string[][] }[]
+}
+export function downloadScientificPdf(report: ScientificReport) {
+  return makePdf(
+    report.title,
+    report.ref,
+    report.ref,
+    (out) => {
+      report.notes.forEach((note) => out.note(note))
+      report.tables.forEach((t) => out.table(t.title, t.headers, t.widths, t.rows))
+    },
+    false,
+  )
+}
+
+async function makePdf(
+  title: string,
+  scope: string,
+  ref: string,
+  draw: (layout: ReportLayout) => void,
+  trace: boolean,
+) {
   const now = new Date()
   const generated = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Shanghai',
@@ -349,11 +395,11 @@ export async function downloadTracePdf(report: TraceReport) {
   doc.setSubject('模拟业务记录：' + ref)
   doc.setLanguage('zh-CN')
   doc.setCreator('曦强乳业 AI4S 科研与智能管理平台')
-  const [body, titleFace] = await Promise.all((await loadFonts()).map((f) => doc.embedFont(f)))
-  const out = new ReportLayout(doc, body, titleFace, ref, generated)
+  const buffers = trace ? await loadFonts() : [await (await fetch(scienceUrl)).arrayBuffer()]
+  const [body, titleFace = body] = await Promise.all(buffers.map((f) => doc.embedFont(f)))
+  const out = new ReportLayout(doc, body, trace ? titleFace : body, ref, generated)
   out.heading(title)
-  if (report.kind === 'batch') batchSections(out, report.batch, report.stages)
-  else listSections(out, report)
+  draw(out)
   out.finish()
   const bytes = await doc.save()
   const objectUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: 'application/pdf' }))

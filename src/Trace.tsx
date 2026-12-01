@@ -16,6 +16,7 @@ import {
   Truck,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { ConsumerEntry } from './Consumer'
 import { TraceConnections } from './TraceConnections'
 import { batches, batchById, PRIMARY_RAW, searchTrace, SHIPPED, timeOf, type Batch } from './data'
 import { Badge, Btn, changeQuery, Details, Empty, go, Head, Modal, Panel, Stat, Tabs, useToast } from './ui'
@@ -312,6 +313,7 @@ export function Trace({ q }: { q: URLSearchParams }) {
               ))}
             </select>
           </section>
+          <ConsumerEntry batch={b.id} />
           {tab === 'graph' ? (
             <>
               <Panel

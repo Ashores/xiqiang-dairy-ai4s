@@ -25,6 +25,9 @@ export const navItems: { id: Page; name: string; icon: LucideIcon; short: string
   { id: 'data', name: '数据治理', icon: Database, short: '数据' },
   { id: 'demand', name: '需求分析', icon: ChartNoAxesCombined, short: '需求' },
   { id: 'research', name: '科研工作台', icon: FlaskConical, short: '科研' },
+  { id: 'mechanisms', name: '机理图谱与模型', icon: Workflow, short: '机理' },
+  { id: 'acceptance', name: '项目验收与交付', icon: ClipboardList, short: '验收' },
+  { id: 'consumer', name: '消费者溯源', icon: MapPin, short: '消费者' },
 ]
 export const chain = [
   { name: '牧场奶源', icon: MapPin },

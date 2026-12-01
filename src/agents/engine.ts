@@ -41,7 +41,7 @@ const words: Record<AgentId, RegExp> = {
   data: /缺失|编码|映射|质量|记录|完整|字段|对接|采集|接口|系统|数据源|修复|网关|SCADA|MES|LIMS/i,
   demand: /反馈|客户|偏酸|酸奶|销量|渠道|口感|样本|打样|配方|研发|偏甜|顺滑|分析|任务/,
   research:
-    /科研|实验|试验|验证|预测|误差|模型|批次|留出|小试|机理|假设|证据|温度|快照|保存|打样|任务|配方|样本|MAE|ST-|EXP-|RD-|YG-/i,
+    /科研|实验|场景|试验|验证|预测|延后|预警|误差|模型|批次|留出|小试|机理|假设|证据|温度|快照|保存|打样|任务|配方|样本|MAE|ST-|EXP-|RD-|YG-/i,
 }
 export function infer(ctx: Context, text: string, prior?: Turn): Intent | null {
   const t = filterWords(text),

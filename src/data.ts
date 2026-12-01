@@ -5,7 +5,17 @@ export const MODEL = 'FERM-PH 2.1'
 export const CLOCK = '2026-12-01 11:20'
 export const roles = ['运营主管', '品控专员', '工艺工程师', '设备工程师', '科研人员', '数据管理员'] as const
 export type Role = (typeof roles)[number]
-export type Page = 'home' | 'trace' | 'alerts' | 'assets' | 'data' | 'demand' | 'research'
+export type Page =
+  | 'home'
+  | 'trace'
+  | 'alerts'
+  | 'assets'
+  | 'data'
+  | 'demand'
+  | 'research'
+  | 'mechanisms'
+  | 'acceptance'
+  | 'consumer'
 export type Stage = '待确认' | '待派单' | '待接单' | '核查中' | '待复核' | '已关闭'
 export type Sample = { t: number; actual: number | null; forecast: number | null; low: number; high: number }
 export type Batch = {
@@ -299,6 +309,7 @@ export type RecipeTask = {
   ids: string[]
   title: string
   recipe: string
+  evaluation?: string
   candidate: string
   target: string
   measure: string
@@ -438,6 +449,13 @@ export const api = {
     write({ ...snapshot, tasks: [task, ...snapshot.tasks] })
     return task
   },
+  evaluateTask(id: string, value: string) {
+    if (!value.trim()) return
+    write({
+      ...snapshot,
+      tasks: snapshot.tasks.map((t) => (t.id === id ? { ...t, evaluation: value.trim() } : t)),
+    })
+  },
   saveExperiment(ids: string[]) {
     const r = validate(ids)
     if (!r.rows.length || r.rows.length !== new Set(ids).size) return
@@ -458,6 +476,7 @@ export const api = {
     write({ ...snapshot, subs: { ...snapshot.subs, [site]: model } })
   },
   reset() {
+    window.dispatchEvent(new Event('xiqiang:reset'))
     write(seed())
   },
 }

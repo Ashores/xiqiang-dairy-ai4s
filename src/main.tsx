@@ -31,6 +31,10 @@ import {
   useBusiness,
   useRoute,
 } from './ui'
+import { Mechanisms, HxOrderPanel } from './Mechanisms'
+import { Acceptance } from './Acceptance'
+import { resetConsumerLogs } from './consumerData'
+import { Consumer } from './Consumer'
 import { Home } from './Home'
 import { Trace } from './Trace'
 import { Alerts, Assets } from './Operations'
@@ -43,7 +47,7 @@ import { isAgent, profiles } from './agents/catalog'
 import './styles.css'
 import './agents/agents.css'
 type Jump = { label: string; detail: string; icon: typeof Factory; run: () => void }
-const tours = [
+const businessTour = [
   {
     name: '已发运批次追溯',
     text: '沿关系图核对两批原奶和 600 / 400 箱的两张发运单。',
@@ -69,6 +73,28 @@ const tours = [
     p: { tab: 'validate' },
   },
 ]
+const reviewTour: { name: string; text: string; page: Page; p: Record<string, string> }[] = [
+  { name: '核对终点偏差', text: '查看在产批次的观测截点、计划终点和预测终点。', page: 'alerts', p: {} },
+  {
+    name: '检验工艺假设',
+    text: '调整模拟工况，对比基准和场景，保存干实验参数。',
+    page: 'mechanisms',
+    p: { model: 'alerts' },
+  },
+  {
+    name: '复核小试记录',
+    text: '对照 ST-01 两组终点，核对假设的证据边界。',
+    page: 'research',
+    p: { tab: 'validate', evidence: 'ST-01' },
+  },
+  {
+    name: '验证与归档',
+    text: '关闭小试记录，选择留出批次运行验证，再保存实验。',
+    page: 'research',
+    p: { tab: 'validate' },
+  },
+  { name: '返回现场', text: '核对本批关联的研究证据，查看设备核查进度。', page: 'alerts', p: {} },
+]
 function App() {
   const { page, q } = useRoute(),
     state = useBusiness(),
@@ -76,7 +102,9 @@ function App() {
     [keyword, setKeyword] = useState(''),
     [mobile, setMobile] = useState(false),
     [notice, setNotice] = useState(''),
-    [tour, setTour] = useState(-1)
+    [tour, setTour] = useState(-1),
+    [legacy, setLegacy] = useState(false)
+  const tours = legacy ? businessTour : reviewTour
   const timeout = useRef<number | undefined>(undefined)
   const toast = useCallback((msg: string) => {
     setNotice(msg)
@@ -162,6 +190,7 @@ function App() {
       {n.id === 'alerts' && state.stage !== '已关闭' && <small>1</small>}
     </button>
   )
+
   return (
     <ToastContext.Provider value={toast}>
       <AgentLaunchContext.Provider
@@ -177,7 +206,9 @@ function App() {
               <div className="navgroup">业务模块</div>
               {navItems.slice(1, 6).map(navbutton)}
               <div className="navgroup">科研应用</div>
-              {navItems.slice(6).map(navbutton)}
+              {navItems.slice(6, 9).map(navbutton)}
+              <div className="navgroup">消费服务</div>
+              {navItems.slice(9).map(navbutton)}
             </nav>
             <div className="sidebottom">
               <button className="gateway" onClick={() => nav('data')}>
@@ -260,7 +291,11 @@ function App() {
                       go(id)
                       setModal('agent')
                     }}
-                    startTour={() => jump(0)}
+                    startTour={() => {
+                      setLegacy(false)
+                      setTour(0)
+                      go(reviewTour[0].page, reviewTour[0].p)
+                    }}
                     showTwin={() => setModal('twin')}
                   />
                 ) : page === 'trace' ? (
@@ -268,13 +303,43 @@ function App() {
                 ) : page === 'alerts' ? (
                   <Alerts onlyOpen={q.get('filter') === 'open'} />
                 ) : page === 'assets' ? (
-                  <Assets q={q} />
+                  <>
+                    <Assets q={q} />
+                    {q.get('tab') === 'orders' && <HxOrderPanel />}
+                  </>
                 ) : page === 'data' ? (
                   <Governance q={q} />
                 ) : page === 'demand' ? (
                   <Demand q={q} />
+                ) : page === 'mechanisms' ? (
+                  <Mechanisms q={q} />
+                ) : page === 'acceptance' ? (
+                  <Acceptance q={q} />
                 ) : (
                   <Research q={q} />
+                )}
+                {(['trace', 'alerts', 'assets', 'data', 'demand'] as Page[]).includes(page) && (
+                  <div className="panel science-link">
+                    <div>
+                      <b>
+                        {
+                          (
+                            {
+                              trace: '乳品品质成因机理图谱',
+                              alerts: '工艺参数耦合机理模型',
+                              assets: '设备劣化机理模型',
+                              data: '数据融合决策模型',
+                              demand: '消费－配方适配机理模型',
+                            } as Record<string, string>
+                          )[page]
+                        }
+                      </b>
+                      <p>核对当前业务的模型输入、假设和验证记录</p>
+                    </div>
+                    <Btn onClick={() => go('mechanisms', { ...Object.fromEntries(q), model: page })}>
+                      查看机理与依据
+                    </Btn>
+                  </div>
                 )}
               </section>
             </main>
@@ -290,7 +355,7 @@ function App() {
           <div className="tourbar">
             <div className="tournum">
               {tour + 1}
-              <small>/4</small>
+              <small>/{tours.length}</small>
             </div>
             <div>
               <b>{tours[tour].name}</b>
@@ -302,8 +367,11 @@ function App() {
                   <ChevronLeft />
                 </button>
               )}
-              <Btn kind="primary" onClick={() => (tour === 3 ? (setTour(-1), go('home')) : jump(tour + 1))}>
-                {tour === 3 ? '完成导览' : '下一步'}
+              <Btn
+                kind="primary"
+                onClick={() => (tour === tours.length - 1 ? (setTour(-1), go('home')) : jump(tour + 1))}
+              >
+                {tour === tours.length - 1 ? '完成导览' : '下一步'}
               </Btn>
               <button className="iconbtn" aria-label="结束导览" onClick={() => setTour(-1)}>
                 <X size={16} />
@@ -389,6 +457,16 @@ function App() {
                 <Play />
                 开始导览
               </Btn>
+              <Btn
+                onClick={() => {
+                  setModal('')
+                  setLegacy(true)
+                  setTour(0)
+                  go('trace', { batch: SHIPPED })
+                }}
+              >
+                原业务导览
+              </Btn>
               <Btn onClick={() => setModal('reset')}>
                 <RotateCcw />
                 重置演示
@@ -405,6 +483,7 @@ function App() {
                 kind="primary"
                 onClick={() => {
                   api.reset()
+                  resetConsumerLogs()
                   clearAgentHistory()
                   setModal('')
                   setTour(-1)
@@ -464,4 +543,11 @@ function App() {
     </ToastContext.Provider>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+function Platform() {
+  const { page, q } = useRoute()
+  useEffect(() => {
+    if (page === 'consumer') document.title = '消费者溯源 · 曦强乳业'
+  }, [page])
+  return page === 'consumer' ? <Consumer q={q} /> : <App />
+}
+createRoot(document.getElementById('root')!).render(<Platform />)

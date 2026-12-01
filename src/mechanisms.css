@@ -1,0 +1,84 @@
+.mechMeta {
+  padding: 16px 20px;
+  border: 1px solid #dce6de;
+  border-radius: 12px;
+  background: #f8fbf8;
+  margin: 14px 0 20px;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+}
+.mechMeta div {
+  display: grid;
+  gap: 5px;
+}
+.mechMeta b,
+.graphEdges small {
+  color: #3e6d57;
+}
+.mechMeta span,
+.mechRecord {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #466154;
+}
+.graphEdges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.graphEdges button {
+  display: grid;
+  gap: 9px;
+  padding: 15px;
+  text-align: left;
+  background: #f8faf9;
+  color: #263c33;
+  border: 1px solid #cadbd1;
+  border-radius: 8px;
+}
+.graphEdges .picked {
+  border-color: #15785a;
+  background: #e9f6ee;
+}
+.graphEdges span {
+  font-weight: 650;
+}
+.mechForm {
+  display: grid;
+  gap: 12px;
+}
+.mechRecord {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #ceddd5;
+  border-radius: 8px;
+}
+.mechRecord summary {
+  cursor: pointer;
+}
+.mechMeta + .tabs {
+  margin-top: 8px;
+}
+@media (max-width: 720px) {
+  .mechMeta,
+  .graphEdges {
+    grid-template-columns: 1fr;
+  }
+}
+.hypothesisbar {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.hypothesisbar .field {
+  flex: 1;
+  min-width: 200px;
+}
+.hypothesisbar select {
+  max-width: 100%;
+  width: 100%;
+}
